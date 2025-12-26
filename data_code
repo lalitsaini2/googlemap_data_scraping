@@ -1,0 +1,39 @@
+from selenium import webdriver
+from selenium.webdriver.common.keys import Keys
+from selenium.webdriver.common.by import By
+import time
+import pandas as pd
+
+
+driver = webdriver.Chrome()
+d = {'name': [], 'mob': [], 'rating':[], 'link':[]}
+driver.get("https://www.google.com/maps")
+
+search = driver.find_element(By.ID, "searchboxinput")
+search.send_keys("hospital delhi")
+search.send_keys(Keys.ENTER)
+time.sleep(20)
+
+
+names = driver.find_elements(By.XPATH, '//*[@class="NrDZNb"]')
+mobs  = driver.find_elements(By.XPATH, '//*[@class="UsdlK"]')
+ratings = driver.find_elements(By.XPATH, '//*[@class="ZkP5Je"]')
+links = driver.find_elements(By.XPATH, '//*[@class="hfpxzc"]')
+
+for i in range(len(links)):
+
+    name = names[i].text if i < len(names) else ""
+    mob = mobs[i].text if i < len(mobs) else ""
+    rating = ratings[i].get_attribute("aria-label") if i < len(ratings) else ""
+    url = links[i].get_attribute("href")
+
+    print(name, mob, rating, url)
+
+    d['name'].append(name)
+    d['mob'].append(mob)
+    d['rating'].append(rating)
+    d['link'].append(url)
+
+df = pd.DataFrame(d)
+df.to_csv("hospital.csv", index=False)
+print("CSV Saved!")
